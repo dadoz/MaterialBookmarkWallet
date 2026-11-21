@@ -24,6 +24,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.application.material.bookmarkswallet.app.R
 import com.application.material.bookmarkswallet.app.features.bookmarkList.model.User
 import com.application.material.bookmarkswallet.app.features.hp.components.MbAvatarView
+import com.application.material.bookmarkswallet.app.features.hp.viewmodel.UserState
 import com.application.material.bookmarkswallet.app.features.settings.viewmodels.SettingsViewModel
 import com.application.material.bookmarkswallet.app.ui.MaterialBookmarkMaterialTheme
 import com.application.material.bookmarkswallet.app.ui.components.MbCardView
@@ -69,6 +71,8 @@ import com.application.material.bookmarkswallet.app.ui.style.settingsAvatarColor
 import com.application.material.bookmarkswallet.app.utils.EMPTY
 import com.application.material.bookmarkswallet.app.utils.ONE
 import com.application.material.bookmarkswallet.app.utils.TWO
+import com.application.material.bookmarkswallet.app.utils.USER_UNKNOW
+import timber.log.Timber
 
 val appIcons = listOf(
     Triple("Default", MbColor.Yellow, R.drawable.ic_fox_illustration),
@@ -82,19 +86,22 @@ fun SettingsView(
     modifier: Modifier = Modifier,
     settingsViewModel: SettingsViewModel = hiltViewModel<SettingsViewModel>()
 ) {
-    val user by remember {
-        mutableStateOf(value = settingsViewModel.user)
+    val userState by settingsViewModel.userState.collectAsState()
+    val user = when (userState.state) {
+        is UserState.LoggedIn -> (userState.state as UserState.LoggedIn).user
+        else -> null
     }
-
+    Timber.e(user.toString());
     SettingsInternalView(
-        modifier = modifier, user = user
+        modifier = modifier,
+        user = user
     )
 }
 
 @Composable
 fun SettingsInternalView(
     modifier: Modifier = Modifier,
-    user: User,
+    user: User?,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
 
@@ -124,9 +131,12 @@ fun SettingsInternalView(
             verticalArrangement = Arrangement.spacedBy(Dimen.paddingMedium16dp)
         ) {
             // User / Canary VIP Card
-            CanaryVipUserCard(
+            SettingUserView(
                 modifier = Modifier,
                 user = user
+            )
+            DeveloperSupportCardView(
+                modifier = Modifier
             )
 
             // Category Tab Filter Row
@@ -138,7 +148,6 @@ fun SettingsInternalView(
             // Content based on Selected Tab
             when (selectedTab) {
                 0 -> { // All Settings
-                    DeveloperSupportCardView(modifier = Modifier)
                     SettingsPreferencesCardView(modifier = Modifier)
                     StorageAndDataCardView(modifier = Modifier)
                     PrivacySecurityCardView(modifier = Modifier)
@@ -693,7 +702,7 @@ fun PrivacySecurityCardView(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun CanaryVipUserCard(
+fun SettingUserView(
     user: User?,
     modifier: Modifier = Modifier,
     onEditProfileClick: (() -> Unit)? = null,
@@ -721,7 +730,8 @@ fun CanaryVipUserCard(
                 ) {
 
                     MbAvatarView(
-                        modifier = Modifier.size(76.dp),
+                        modifier = Modifier
+                            .size(Dimen.sizeExtraLarge96dp),
                         user = user
                     )
 
@@ -790,10 +800,12 @@ fun CanaryVipUserCard(
 
             // User Name & Role / Handle
             Column(
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(Dimen.paddingExtraSmall4dp)
             ) {
                 Text(
-                    text = user?.name?.takeIf { it.isNotEmpty() } ?: "Alex Rivera",
+                    text = user?.displayName
+                        ?.takeIf { it.isNotEmpty() }
+                        ?: USER_UNKNOW,
                     style = TextStyle(
                         color = mbMustardDarkWhiteColor(),
                         fontSize = 24.sp,
@@ -802,15 +814,15 @@ fun CanaryVipUserCard(
                     )
                 )
 
-                Text(
-                    text = user?.email?.takeIf { it.isNotEmpty() }
-                        ?: "@alexdesign · Product Designer",
-                    style = TextStyle(
-                        color = if (isDark) Color(0xFFB0B0A8) else Color(0xFF666666),
-                        fontSize = 14.sp,
-                        fontFamily = MbYantramanavRegularFontFamily
-                    )
-                )
+//                Text(
+//                    text = user?.email?.takeIf { it.isNotEmpty() }
+//                        ?: "@alexdesign · Product Designer",
+//                    style = TextStyle(
+//                        color = if (isDark) Color(0xFFB0B0A8) else Color(0xFF666666),
+//                        fontSize = 14.sp,
+//                        fontFamily = MbYantramanavRegularFontFamily
+//                    )
+//                )
             }
 
             // Stats Row (3 Pill containers)
@@ -824,12 +836,12 @@ fun CanaryVipUserCard(
                         .weight(1f)
                         .clip(RoundedCornerShape(Dimen.paddingMedium24dp))
                         .background(if (isDark) Color(0xFF283048) else Color(0xFFF4F4F2))
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = Dimen.paddingMedium16dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                        verticalArrangement = Arrangement.spacedBy(Dimen.paddingExtraSmall4dp)
                     ) {
                         Text(
                             text = "128",
@@ -857,7 +869,7 @@ fun CanaryVipUserCard(
                         .weight(1f)
                         .clip(RoundedCornerShape(Dimen.paddingMedium24dp))
                         .background(if (isDark) Color(0xFF283048) else Color(0xFFF4F4F2))
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = Dimen.paddingMedium16dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -890,7 +902,7 @@ fun CanaryVipUserCard(
                         .weight(1f)
                         .clip(RoundedCornerShape(Dimen.paddingMedium24dp))
                         .background(if (isDark) Color(0xFF283048) else Color(0xFFF4F4F2))
-                        .padding(vertical = 12.dp),
+                        .padding(vertical = Dimen.paddingMedium16dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(

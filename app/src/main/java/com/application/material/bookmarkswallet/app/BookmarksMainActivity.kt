@@ -17,9 +17,9 @@ import com.application.material.bookmarkswallet.app.features.hp.viewmodel.UserSt
 import com.application.material.bookmarkswallet.app.ui.MaterialBookmarkMaterialTheme
 import com.ramcosta.composedestinations.DestinationsNavHost
 import com.ramcosta.composedestinations.generated.NavGraphs
+import com.ramcosta.composedestinations.generated.destinations.DashboardViewDestination
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
-import kotlin.getValue
 
 @AndroidEntryPoint
 class BookmarksMainActivity : ComponentActivity(),
@@ -57,18 +57,17 @@ class BookmarksMainActivity : ComponentActivity(),
         Timber.e("user: $userState")
         LaunchedEffect(key1 = userState) {
             //todo please fix Splash but is not a splash - never logging in this way
-//            when (userState.state) {
-//                is UserState.Loading -> {
-//                    Timber.e("loading")
-//
-//                }
-//
-//                is UserState.LoggedIn -> navController.navigate(DashboardViewDestination.baseRoute)
-//
-//                is UserState.Init -> {
-//                    Timber.e("Init")
-//                }
-//            }
+            when (userState.state) {
+                is UserState.Loading -> {
+                    Timber.e("loading")
+                }
+
+                is UserState.LoggedIn -> navController.navigate(DashboardViewDestination.baseRoute)
+
+                is UserState.Init -> {
+                    Timber.e("Init")
+                }
+            }
         }
         DestinationsNavHost(
             navGraph = NavGraphs.root,
@@ -85,30 +84,5 @@ class BookmarksMainActivity : ComponentActivity(),
 //            "%s - %s", user?.email, user?.uid
 //        )
 //    }
-//
-//    fun authAnonymousWithFirebase() {
-//        auth.signInAnonymously()
-//            .addOnCompleteListener(this) { task ->
-//                if (task.isSuccessful) {
-//                    // Sign in success, update UI with the signed-in user's information
-//                    Timber.e("signInAnonymously:success")
-//                    val user = auth.currentUser
-//                    Timber.e(
-//                        "%s - %s", user?.email, user?.uid
-//                    )
-//
-//                } else {
-//                    // If sign in fails, display a message to the user.
-//                    Timber.e("signInAnonymously:failure ${task.exception}")
-//                    Toast.makeText(
-//                        baseContext,
-//                        "Authentication failed.",
-//                        Toast.LENGTH_SHORT,
-//                    ).show()
-//                    Timber.e(
-//                        "FAILED TO LOAD USER"
-//                    )
-//                }
-//            }
 
 }

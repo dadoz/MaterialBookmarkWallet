@@ -1,5 +1,6 @@
 package com.application.material.bookmarkswallet.app.features.hp.components
 
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.core.graphics.drawable.toBitmap
 import coil.imageLoader
@@ -29,6 +31,7 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.application.material.bookmarkswallet.app.R
 import com.application.material.bookmarkswallet.app.features.bookmarkList.model.User
+import com.application.material.bookmarkswallet.app.ui.MaterialBookmarkMaterialTheme
 import com.application.material.bookmarkswallet.app.ui.style.Dimen
 import com.application.material.bookmarkswallet.app.ui.style.mbWhiteYellowLemonDarkLightColor
 import com.application.material.bookmarkswallet.app.utils.ZERO_EIGHTF
@@ -46,9 +49,8 @@ fun MbAvatarView(
     Box(
         modifier = modifier
             .size(size = avatarSize)
-            .clip(CircleShape)
-            .background(color = mbWhiteYellowLemonDarkLightColor())
-            .padding(Dimen.paddingExtraSmall4dp),
+            .clip(CircleShape),
+//            .background(color = mbWhiteYellowLemonDarkLightColor()),
         contentAlignment = Alignment.Center
     ) {
         when {
@@ -64,7 +66,7 @@ fun MbAvatarView(
 
             else ->
                 Image(
-                    painter = painterResource(id = R.drawable.ic_fox_illustration),
+                    painter = painterResource(id = R.drawable.ic_user),
                     contentDescription = null,
                     modifier = Modifier
                         .fillMaxSize(fraction = ZERO_EIGHTF)
@@ -107,4 +109,15 @@ fun rememberImageBitmapFromUrl(url: String?): ImageBitmap? {
     }
 
     return imageBitmap
+}
+
+@Preview
+@Preview(showBackground = true, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+fun MbAvatarViewPreview() {
+    MaterialBookmarkMaterialTheme {
+        MbAvatarView(
+            modifier = Modifier,
+        )
+    }
 }

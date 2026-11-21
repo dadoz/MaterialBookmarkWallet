@@ -12,6 +12,9 @@ import com.application.material.bookmarkswallet.app.features.bookmarkList.model.
 import com.application.material.bookmarkswallet.app.features.bookmarkList.model.BookmarkListType
 import com.application.material.bookmarkswallet.app.features.bookmarkList.model.FilterHp
 import com.application.material.bookmarkswallet.app.features.bookmarkList.state.BookmarkListUIState
+import com.application.material.bookmarkswallet.app.features.hp.viewmodel.SharingStartedWhileSubscr
+import com.application.material.bookmarkswallet.app.features.hp.viewmodel.UserState
+import com.application.material.bookmarkswallet.app.features.login.data.AuthRepository
 import com.application.material.bookmarkswallet.app.storage.DataStoreManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +23,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -31,6 +36,7 @@ import kotlin.coroutines.CoroutineContext
 class BookmarkViewModel @Inject constructor(
     application: Application,
     private val bookmarkRepository: BookmarkRepository,
+    authRepository: AuthRepository,
     private val dataStoreManager: DataStoreManager
 ) : AndroidViewModel(application = application) {
     //delete status
@@ -52,6 +58,26 @@ class BookmarkViewModel @Inject constructor(
         dataStoreManager.selectedFilterListType
     }
 
+    val userState: StateFlow<UserState> =
+        authRepository.userFlow
+            .map {
+                when {
+                    it == null -> UserState(
+                        state = UserState.Init()
+                    )
+
+                    else -> UserState(
+                        state = UserState.LoggedIn(
+                            user = it
+                        )
+                    )
+                }
+            }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStartedWhileSubscr(),
+                initialValue = UserState()
+            )
     /**
      * retrieve bookmark list version new please refer to retrieveBookmarkList
      *

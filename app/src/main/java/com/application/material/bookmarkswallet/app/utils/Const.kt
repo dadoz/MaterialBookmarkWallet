@@ -19,3 +19,4 @@ const val NINETY_F = 90f
 
 val ZERO_EIGHTF = 0.88f
 
+val USER_UNKNOW = "User"

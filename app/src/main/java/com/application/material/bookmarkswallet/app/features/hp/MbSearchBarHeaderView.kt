@@ -33,6 +33,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.tooling.preview.Preview
 import com.application.material.bookmarkswallet.app.features.hp.components.MbAvatarView
+import com.application.material.bookmarkswallet.app.features.hp.viewmodel.UserState
 import com.application.material.bookmarkswallet.app.ui.MaterialBookmarkMaterialTheme
 import com.application.material.bookmarkswallet.app.ui.style.Dimen
 import com.application.material.bookmarkswallet.app.ui.style.MbColor
@@ -50,6 +52,7 @@ import com.application.material.bookmarkswallet.app.ui.style.mbMustardDarkExtraL
 import com.application.material.bookmarkswallet.app.ui.style.mbMustardGrayBlueLightDarkColor
 import com.application.material.bookmarkswallet.app.ui.style.mbSubtitleTextStyle
 import com.application.material.bookmarkswallet.app.utils.ZEROF
+import com.firebase.ui.auth.AuthState
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -61,7 +64,8 @@ fun MbSearchBarHeaderView(
     searchBarState: SearchBarState,
     onSearchCallback: (String) -> Unit,
     onClearCallback: () -> Unit,
-    appBarContainerColor: Color = Color.Transparent
+    appBarContainerColor: Color = Color.Transparent,
+    userState: UserState?
 ) {
     val scope = rememberCoroutineScope()
 
@@ -206,7 +210,11 @@ fun MbSearchBarHeaderView(
                         start = Dimen.paddingMedium16dp,
                         top = Dimen.paddingMedium16dp
                     ),
-                avatarSize = Dimen.size64dp
+                avatarSize = Dimen.size64dp,
+                user = when (userState?.state) {
+                    is UserState.LoggedIn -> userState.state.user
+                    else -> null
+                }
             )
         }
     }
@@ -228,23 +236,23 @@ fun BookmarkListViewPreview2Mb() {
             )
         ) {
             MbSearchBarHeaderView(
-                modifier = Modifier,
+                textFieldState = rememberTextFieldState(),
                 searchBarState = rememberSearchBarState(
                     initialValue = SearchBarValue.Collapsed
                 ),
-                textFieldState = rememberTextFieldState(),
                 onSearchCallback = {},
                 onClearCallback = {},
+                userState = null
             )
 
             MbSearchBarHeaderView(
-                modifier = Modifier,
+                textFieldState = rememberTextFieldState(),
                 searchBarState = rememberSearchBarState(
                     initialValue = SearchBarValue.Expanded
                 ),
-                textFieldState = rememberTextFieldState(),
                 onSearchCallback = {},
                 onClearCallback = { },
+                userState = null
             )
         }
     }
