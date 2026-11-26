@@ -43,7 +43,11 @@ val geminiApiKey = Properties().apply {
 }.getProperty("GEMINI_API_KEY")
 
 android {
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
