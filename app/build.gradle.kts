@@ -142,7 +142,8 @@ dependencies {
     implementation(libs.concurrent.futures)
 
     //kotlin metadata
-    implementation(libs.kotlin.metadata.jvm)
+    annotationProcessor(libs.kotlin.metadata.jvm)
+    ksp(libs.kotlin.metadata.jvm)
 
     //lifecycle
     implementation(libs.lifecycle.runtime.ktx)

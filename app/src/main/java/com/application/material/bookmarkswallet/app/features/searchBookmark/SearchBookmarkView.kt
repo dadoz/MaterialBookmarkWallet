@@ -4,6 +4,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.res.Configuration
 import android.widget.Toast
+import com.application.material.bookmarkswallet.app.features.searchBookmark.components.NewBookmarkModalContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
@@ -101,245 +102,43 @@ fun SearchAndAddBookmarkView(
     onSearchBookmarkWithAIAction: ((url: String, title: String?) -> Unit)? = null,
     onEditBookmarkAction: ((bookmark: Bookmark) -> Unit)? = null,
 ) {
-    val context = LocalContext.current
-    //clip manager
-    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    //states
-    val searchUrlTextState = remember { mutableStateOf(TextFieldValue(EMPTY)) }
-    val searchTitleTextState = remember { mutableStateOf(TextFieldValue(EMPTY)) }
-    //is title box visible
-    val isTitleBoxVisible = remember {
-        mutableStateOf(value = false)
-    }
-    //title to show
-    var title = stringResource(id = R.string.search_bookmark)
-    //is icon box visible
-    val isIconBoxVisible = remember {
-        mutableStateOf(value = false)
-    }
-
     when {
-        searchResultUIState.isInEditMode -> {
-            //pverriding values
-            title = stringResource(id = R.string.edit_bookmark)
-            //url
-            searchUrlTextState.value = TextFieldValue(searchResultUIState.bookmark?.url ?: EMPTY)
-            //title
-            searchTitleTextState.value =
-                TextFieldValue(searchResultUIState.bookmark?.title ?: EMPTY)
-            isTitleBoxVisible.value = true
-            //icon box
-            isIconBoxVisible.value = true
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .padding(
-                all = Dimen.sizeMedium16dp
+        searchResultUIState.isLoading -> {
+            MbLoaderView(
+                modifier = modifier
+                    .height(height = Dimen.sizeExtraLarge128dp)
+                    .fillMaxWidth()
             )
-            .verticalScroll(
-                state = rememberScrollState(),
-                enabled = true
-            ),
-        verticalArrangement = Arrangement.spacedBy(space = Dimen.paddingMedium16dp)
-    ) {
+        }
 
-        //title
-        Text(
-            modifier = Modifier,
-            style = mbTitleHExtraBigBoldYellowTextStyle(),
-            text = title
-        )
+        //success
+        searchResultUIState.bookmark != null && !searchResultUIState.isInEditMode -> {
+            SearchAndAddBookmarkSuccessView(
+                modifier = modifier,
+                bookmark = searchResultUIState.bookmark,
+                isActionMenuVisible = false
+            )
+        }
 
-        when {
-            searchResultUIState.isLoading -> {
-                MbLoaderView(
-                    modifier = Modifier
-                        .height(height = Dimen.sizeExtraLarge128dp)
-                        .fillMaxWidth()
-                )
-            }
-
-            //success
-            searchResultUIState.bookmark != null
-                    && searchResultUIState.isInEditMode.not() -> {
-                SearchAndAddBookmarkSuccessView(
-                    modifier = Modifier,
-                    bookmark = searchResultUIState.bookmark,
-                    isActionMenuVisible = false
-                )
-            }
-
-            else -> {
-                if (searchResultUIState.error != null) {
-                    MbBoxActionSecondaryButton(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = Dimen.paddingSmall8dp),
-                        iconRes = R.drawable.ic_star,
-                        text = stringResource(R.string.oh_snap_error_string),
-                        backgroundColor = mbErrorBookmarkCardBackgroundColors(),
-                        textStyle = mbErrorSubtitleTextAccentStyle(),
-                        iconTintColor = MbColor.RedVermilionLight,
-                    )
-                }
-
-                if (isIconBoxVisible.value) {
-                    AsyncImage(
-                        model = searchResultUIState.bookmark?.iconUrl,
-                        error = mbBookmarkFallbackIcon(),
-                        placeholder = mbBookmarkFallbackIcon(),
-                        contentScale = ContentScale.Crop,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .align(alignment = Alignment.CenterHorizontally)
-                            .padding(
-                                horizontal = Dimen.paddingMedium16dp,
-                            )
-                            .width(Dimen.sizeExtraLarge96dp)
-                            .height(Dimen.sizeExtraLarge96dp)
-                            .clip(
-                                shape = mbCardRoundedCornerShape()
-                            )
-                    )
-                }
-
-                //search url field
-                MbCardTextFieldView(
-                    modifier = modifier
-                        .padding(
-                            top = Dimen.paddingSmall8dp
-                        ),
-                    hesHorizontalPadding = false,
-                    hasVerticalPadding = false,
-                    hasEditTextEnabled = searchResultUIState.isInEditMode.not(),
-                    textFieldState = searchUrlTextState
-                ) {
-                    Column(
-                        modifier = Modifier,
-                    ) {
-                        //title
-                        MbCustomTitleTextFieldView(
-                            modifier = Modifier,
-                            searchTitleTextState = searchTitleTextState,
-                            isTitleBoxVisible = isTitleBoxVisible
-                        )
-                        //cta for all action
-                        Row(
-                            modifier = Modifier
-                                .padding(
-                                    top = Dimen.paddingMedium16dp
-                                )
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            MbBoxActionSecondaryButton(
-                                iconRes = R.drawable.ic_text_dark,
-                                text = stringResource(R.string.add_title_manually),
-                                isArrowEnabled = true,
-                                isArrowClicked = isTitleBoxVisible.value,
-                                onClickAction = {
-                                    isTitleBoxVisible.value = isTitleBoxVisible.value.not()
-                                },
-                            )
-                            //clipboard
-                            MbBoxActionSecondaryButton(
-                                iconRes = R.drawable.ic_pin_new_dark,
-                                text = stringResource(id = R.string.paste_clipboard),
-                                onClickAction = {
-                                    Toast.makeText(
-                                        context, R.string.past_clip_message, Toast.LENGTH_LONG
-                                    ).show()
-
-                                    //take first item from clip and set to value on url todo make utils
-                                    searchUrlTextState.value = clipboard.primaryClip
-                                        ?.getItemAt(ZERO)
-                                        ?.text
-                                        ?.toString()
-                                        ?.let {
-                                            TextFieldValue(it)
-                                        } ?: TextFieldValue(EMPTY)
-                                },
-                            )
-                        }
-                        //cta for all action
-//                        Row(
-//                            modifier = Modifier
-//                                .padding(
-//                                    top = Dimen.paddingMedium16dp
-//                                )
-//                                .fillMaxWidth(),
-//                            horizontalArrangement = Arrangement.SpaceBetween
-//                        ) {
-//                            //clipboard
-//                            MbBoxActionSecondaryButton(
-//                                modifier = Modifier,
-//                                iconRes = R.drawable.ic_leaf_dark,
-//                                text = stringResource(R.string.ecosia_label_button),
-//                                onClickAction = {
-//                                    Toast.makeText(
-//                                        context, R.string.past_clip_message, Toast.LENGTH_LONG
-//                                    ).show()
-//
-//                                    //take first item from clip and set to value on url todo make utils
-//                                    searchUrlTextState.value = clipboard.primaryClip
-//                                        ?.getItemAt(ZERO)
-//                                        ?.text
-//                                        ?.toString()
-//                                        ?.let {
-//                                            TextFieldValue(it)
-//                                        } ?: TextFieldValue(EMPTY)
-//                                }
-//                            )
-//                        }
+        else -> {
+            NewBookmarkModalContent(
+                modifier = modifier,
+                initialUrl = searchResultUIState.bookmark?.url ?: "https://ecosia.org/search?q=design",
+                initialTitle = searchResultUIState.bookmark?.title ?: "Sustainable Design Patterns 2025 – G",
+                onSaveWithAI = { url, title, _, _, _ ->
+                    onSearchBookmarkWithAIAction?.invoke(url, title)
+                },
+                onSaveSimple = { url, title, isPinned, _ ->
+                    if (searchResultUIState.isInEditMode && searchResultUIState.bookmark != null) {
+                        searchResultUIState.bookmark.title = title
+                        searchResultUIState.bookmark.url = url
+                        searchResultUIState.bookmark.isPinned = isPinned
+                        onEditBookmarkAction?.invoke(searchResultUIState.bookmark)
+                    } else {
+                        onSearchBookmarkWithAIAction?.invoke(url, title)
                     }
                 }
-
-
-                when {
-                    searchResultUIState.isInEditMode -> {
-                        //Search and Add button
-                        MbPrimaryButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = Dimen.paddingMedium16dp),
-                            colors = mbButtonYellowColor(),
-                            text = stringResource(id = R.string.update_bookmark_label),
-                            textStyle = mbButtonTextDarkStyle(),
-                            onClickAction = {
-                                searchResultUIState.bookmark
-                                    ?.also {
-                                        //update title - works only cos shallow copy later
-                                        it.title = searchTitleTextState.value.text
-                                        //edit action
-                                        onEditBookmarkAction?.invoke(
-                                            it
-                                        )
-                                    }
-                            }
-                        )
-                    }
-
-                    else -> {
-                        //Search and Add button
-                        MbPrimaryButton(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = Dimen.paddingMedium16dp),
-                            colors = mbButtonYellowColor(),
-                            text = stringResource(id = R.string.save_ai_label_button),
-                            textStyle = mbButtonTextDarkStyle(),
-                            onClickAction = {
-                                onSearchBookmarkWithAIAction?.invoke(
-                                    searchUrlTextState.value.text,
-                                    searchTitleTextState.value.text
-                                )
-                            }
-                        )
-                    }
-                }
-            }
+            )
         }
     }
 }

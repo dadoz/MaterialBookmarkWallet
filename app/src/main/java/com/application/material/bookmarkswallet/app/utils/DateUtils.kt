@@ -452,7 +452,7 @@ fun java.time.LocalDate.createStartDayDateTime() =
 
 
 @OptIn(ExperimentalTime::class)
-private fun getCurrentMinDateInstantEnabled(): kotlinx.datetime.Instant =
+private fun getCurrentMinDateInstantEnabled(): kotlin.time.Instant =
     Clock.System.now()
         .minus(DateTimePeriod(days = ONE), currentSystemDefault())
 
@@ -473,7 +473,7 @@ fun String?.startDayMillis(): Long = this?.toWevLocalDateTime()
     ?.getCurrentMinDateTimeMillsEnabled() ?: ZEROL
 
 @OptIn(ExperimentalTime::class)
-private fun getCurrentMaxDateInstantEnabled(): kotlinx.datetime.Instant =
+private fun getCurrentMaxDateInstantEnabled(): kotlin.time.Instant =
     getCurrentMinDateInstantEnabled()
         .plus(DateTimePeriod(months = ONE), currentSystemDefault())
 
